@@ -57,9 +57,31 @@ If GitHub asks for a password, use a **Personal Access Token** (Settings → Dev
 1. Go to **https://vercel.com** and sign in (use “Continue with GitHub”).
 2. Click **Add New…** → **Project**.
 3. **Import** your `football-assistant` repo (or the repo you created).
-4. Leave the default settings and click **Deploy**.
+4. **Add environment variables** (see [Secrets & environment variables](#secrets--environment-variables) below) before or after first deploy.
+5. Click **Deploy**.
 
 Vercel will build and deploy your app and give you a URL (e.g. `football-assistant.vercel.app`). Every push to `main` will trigger a new deployment.
+
+---
+
+## Secrets & environment variables
+
+Secrets (API keys, DB URLs, `NEXTAUTH_SECRET`) must stay **server-side only** and never be committed. Use environment variables.
+
+### Where to set them
+
+| Where        | Use case |
+|-------------|----------|
+| **Local**   | Create `.env.local` from `.env.example`, fill values. (Already in `.gitignore`.) |
+| **Vercel**  | Project → **Settings** → **Environment Variables**. Add each key (e.g. `NEXTAUTH_SECRET`, `DATABASE_URL`, `OPENAI_API_KEY`). Choose **Production**, **Preview**, or both. |
+
+Same idea as Railway: you set variables in the dashboard; they are injected at build/runtime on the server only.
+
+### Keeping secrets off the client (backend-only)
+
+- **Never** use `NEXT_PUBLIC_` for secrets. Any variable starting with `NEXT_PUBLIC_` is embedded in the browser bundle and is public.
+- Use `process.env.SECRET_NAME` only in **server code**: API routes (`app/api/...`), Server Components (default in App Router), `getServerSideProps`, server-only modules. Never in Client Components or any code that runs in the browser.
+- Use `.env.example` as the template (no real values). Copy to `.env.local` locally; on Vercel, add the same keys in **Environment Variables**.
 
 ---
 
